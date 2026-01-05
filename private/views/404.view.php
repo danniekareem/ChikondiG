@@ -1,0 +1,8 @@
+<html>
+    <head>
+    <title>Page Not Found</title>
+    </head>
+    <body>
+        <p>Page Not Found</p>
+    </body>    
+</html>    
