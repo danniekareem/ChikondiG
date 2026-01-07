@@ -21,6 +21,7 @@ class Database
 
 	public function query($query, $data = [], $data_type = "object")
 	{
+
 		$con = $this->connect();
 		$stm = $con->prepare($query);
 

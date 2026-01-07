@@ -1,22 +1,26 @@
 <?php
 
-/**
- * home controller
- */
 class Home extends Controller
 {
-
-	function index()
+	public function index()
 	{
-		// code...
-		//$user = $this->load_model('User');
+		require_auth(); // PROTECT THIS ROUTE
 
-		$user = new User();
-		//$data = $user->where('firstname','john');
+		$client = new Client();
 
+		// INSERT TEST
+		$client->insert([
+			'fullname'    => 'Mary Phiri',
+			'phone'       => '0888123456',
+			'email'       => 'mary@email.com',
+			'national_id' => 'MW987654'
+		]);
 
-		$data = $user->findAll();
+		// FETCH TEST
+		$rows = $client->findAll();
 
-		$this->view('home', ['rows' => $data]);
+		echo "<pre>";
+		print_r($rows);
+		die;
 	}
 }
