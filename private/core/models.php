@@ -211,12 +211,17 @@ class Model extends Database
 	 */
 	public function findById($id, $id_column = 'id')
 	{
-		$rows = $this->where($id_column, $id);
-		if ($rows && is_array($rows) && count($rows) > 0) {
+		// Ignore deleted_at when fetching for edit
+		$query = "SELECT * FROM {$this->table} WHERE `$id_column` = :value";
+		$rows = $this->query($query, ['value' => $id]);
+
+		if ($rows && count($rows) > 0) {
 			return $rows[0];
 		}
 		return false;
 	}
+
+
 
 	/**
 	 * deleteById()

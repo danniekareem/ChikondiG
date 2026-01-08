@@ -19,3 +19,9 @@ function require_auth()
         redirect('Login');
     }
 }
+
+
+function esc($value)
+{
+    return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
+}

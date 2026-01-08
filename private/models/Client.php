@@ -11,6 +11,14 @@ class Client extends Model
         'phone',
         'email',
         'national_id',
-        'status'
+        'status',
+        'deleted_at'
     ];
+
+
+    public function allActive()
+    {
+        $query = "SELECT * FROM {$this->table} WHERE deleted_at IS NULL AND status = 'active'";
+        return $this->query($query);
+    }
 }
