@@ -6,7 +6,6 @@ class Home extends Controller
 	{
 		require_auth(); // PROTECT THIS ROUTE
 
-		$client = new Client();
 
 
 
