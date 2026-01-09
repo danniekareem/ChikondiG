@@ -2,7 +2,7 @@
 
 class App
 {
-    protected $controller = 'Home';
+    protected $controller = 'Login';
     protected $method = 'index';
     protected $params = [];
 
@@ -45,7 +45,7 @@ class App
 
     private function getURL()
     {
-        $url = $_GET['url'] ?? 'home/index';
+        $url = $_GET['url'] ?? 'Login/index';
 
         return explode(
             '/',

@@ -1,48 +1,44 @@
 <?php $this->view('includes/header'); ?>
+<div class="d-flex" style="min-height: 100vh;">
 
-<h2>Add Loan Product</h2>
+    <!-- Sidebar -->
+    <?php $this->view('includes/sidebar'); ?>
 
-<form method="POST" action="<?= ROOT ?>/loanproducts/store">
+    <!-- Main content -->
+    <div class="flex-grow-1 p-4">
+        <h2 class="mb-4">Add Loan Product</h2>
 
-    <label>
-        Loan Name
-        <br>
-        <input type="text" name="name" required>
-    </label>
+        <form method="POST" action="<?= ROOT ?>/loanproducts/store" class="w-50">
 
-    <br><br>
+            <div class="mb-3">
+                <label for="name" class="form-label">Loan Name</label>
+                <input type="text" id="name" name="name" class="form-control" required>
+            </div>
 
-    <label>
-        Interest Rate (%)
-        <br>
-        <input type="number" step="0.01" name="interest_rate" required>
-    </label>
+            <div class="mb-3">
+                <label for="interest_rate" class="form-label">Interest Rate (%)</label>
+                <input type="number" step="0.01" id="interest_rate" name="interest_rate" class="form-control" required>
+            </div>
 
-    <br><br>
+            <div class="mb-3">
+                <label for="duration_months" class="form-label">Duration (Months)</label>
+                <input type="number" id="duration_months" name="duration_months" class="form-control" required>
+            </div>
 
-    <label>
-        Duration (Months)
-        <br>
-        <input type="number" name="duration_months" required>
-    </label>
+            <div class="mb-3">
+                <label for="interest_type" class="form-label">Interest Type</label>
+                <select name="interest_type" id="interest_type" class="form-select" required>
+                    <option value="">-- Select --</option>
+                    <option value="flat">Flat</option>
+                    <option value="reducing">Reducing</option>
+                </select>
+            </div>
 
-    <br><br>
+            <button type="submit" class="btn btn-success">Save Loan Product</button>
+            <a href="<?= ROOT ?>/loanproducts" class="btn btn-secondary">Cancel</a>
 
-    <label>
-        Interest Type
-        <br>
-        <select name="interest_type" required>
-            <option value="">-- Select --</option>
-            <option value="fixed">Fixed</option>
-            <option value="reducing">Reducing</option>
-        </select>
-    </label>
+        </form>
+    </div>
 
-    <br><br>
-
-    <button type="submit">Save Loan Product</button>
-    <a href="<?= ROOT ?>/loanproducts">Cancel</a>
-
-</form>
-
+</div>
 <?php $this->view('includes/footer'); ?>

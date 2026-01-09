@@ -2,55 +2,102 @@
 
 class LoanRepayments extends Controller
 {
-    /**
-     * Show repayment form
-     * URL: /loanrepayments/create/{loan_id}
-     */
-    public function create($loan_id = null)
+    public function index()
     {
-        if (!$loan_id) {
-            die('Loan ID is required');
+        $repaymentModel = $this->load_model('LoanRepayment');
+        $loanModel = $this->load_model('Loan');
+        $clientModel = $this->load_model('Client');
+
+        // Active clients and all loans
+        $clients = $clientModel->where('status', 'active') ?: [];
+        $loans = $loanModel->findAll() ?: [];
+
+        // Build lookup maps for easy reference
+        $clientsMap = [];
+        foreach ($clients as $client) {
+            $clientsMap[$client->id] = $client;
         }
 
-        $loanModel = new Loan();
-        $loan = $loanModel->findById($loan_id);
-
-        if (!$loan) {
-            die('Loan not found');
+        $loansMap = [];
+        foreach ($loans as $loan) {
+            $loansMap[$loan->id] = $loan;
         }
 
-        $this->view('loan_repayments/create', [
-            'loan' => $loan
+        // Optional filters
+        $filterClient = isset($_GET['client_id']) ? intval($_GET['client_id']) : null;
+        $filterLoan   = isset($_GET['loan_id']) ? intval($_GET['loan_id']) : null;
+
+        // Fetch all repayments
+        $repayments = $repaymentModel->findAll() ?: [];
+
+        // Apply filters
+        if ($filterClient) {
+            $repayments = array_filter($repayments, function ($r) use ($loansMap, $filterClient) {
+                return isset($loansMap[$r->loan_id]) && $loansMap[$r->loan_id]->client_id == $filterClient;
+            });
+        }
+
+        if ($filterLoan) {
+            $repayments = array_filter($repayments, function ($r) use ($filterLoan) {
+                return $r->loan_id == $filterLoan;
+            });
+        }
+
+        // Pass data to view
+        $this->view('loanrepayments/index', [
+            'repayments' => $repayments,
+            'clients' => $clients,
+            'loans' => $loans,
+            'clientsMap' => $clientsMap,
+            'loansMap' => $loansMap,
+            'filterClient' => $filterClient,
+            'filterLoan' => $filterLoan
         ]);
     }
 
-    /**
-     * Store repayment
-     * URL: /loanrepayments/store
-     */
+    // Show create repayment form
+
+    public function create($loan_id = null)
+    {
+        $loanModel = $this->load_model('Loan');
+
+        if ($loan_id) {
+            $loan = $loanModel->findById($loan_id);
+
+            if (!$loan) {
+                die('Loan not found');
+            }
+
+            $this->view('loanrepayments/create', [
+                'loan' => $loan
+            ]);
+        } else {
+            // No specific loan, show dropdown to select loan
+            $loans = $loanModel->where('status', 'active') ?: [];
+            $this->view('loanrepayments/create', [
+                'loans' => $loans
+            ]);
+        }
+    }
+
+
+    // Store repayment
     public function store()
     {
-        // Must be logged in
         if (!isset($_SESSION['user'])) {
             redirect('auth/login');
         }
 
-        // Must be POST
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('loans');
+            redirect('loanrepayments');
         }
 
         // Validate required fields
-        if (
-            empty($_POST['loan_id']) ||
-            empty($_POST['amount']) ||
-            empty($_POST['payment_date'])
-        ) {
+        if (empty($_POST['loan_id']) || empty($_POST['amount']) || empty($_POST['payment_date'])) {
             die('Missing required fields');
         }
 
-        // Save repayment
-        $repayment = new LoanRepayment();
+        $repaymentModel = $this->load_model('LoanRepayment');
 
         $data = [
             'loan_id'      => $_POST['loan_id'],
@@ -59,13 +106,14 @@ class LoanRepayments extends Controller
             'recorded_by'  => $_SESSION['user']['id'],
         ];
 
-        $repayment->insert($data);
+        $repaymentModel->insert($data);
 
-        // Auto update loan status if fully paid
-        $loanModel = new Loan();
-        $loanModel->updateStatusIfCompleted($_POST['loan_id']);
+        // Optional: update loan status if fully paid
+        $loanModel = $this->load_model('Loan');
+        if (method_exists($loanModel, 'updateStatusIfCompleted')) {
+            $loanModel->updateStatusIfCompleted($_POST['loan_id']);
+        }
 
-        // Redirect back to loan details
-        redirect('loans/show/' . $_POST['loan_id']);
+        redirect('loanrepayments');
     }
 }

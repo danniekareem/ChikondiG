@@ -47,7 +47,7 @@ class Login extends Controller
             'role'  => $row->role
         ];
 
-        redirect('home');
+        redirect('dashboard');
         die;
     }
 

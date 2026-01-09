@@ -1,53 +1,47 @@
 <?php $this->view('includes/header'); ?>
+<div class="d-flex" style="min-height: 100vh;">
 
-<h2>Edit Loan Product</h2>
+    <!-- Sidebar -->
+    <?php $this->view('includes/sidebar'); ?>
 
-<form method="POST" action="<?= ROOT ?>/loanproducts/update/<?= $product->id ?>">
+    <!-- Main content -->
+    <div class="flex-grow-1 p-4">
+        <h2 class="mb-4">Edit Loan Product</h2>
 
-    <label>
-        Loan Name
-        <br>
-        <input type="text" name="name" value="<?= esc($product->name) ?>" required>
-    </label>
+        <?php if (!empty($product)): ?>
+            <form method="POST" action="<?= ROOT ?>/loanproducts/update/<?= $product->id ?>" class="w-50">
 
-    <br><br>
+                <div class="mb-3">
+                    <label for="name" class="form-label">Loan Name</label>
+                    <input type="text" id="name" name="name" class="form-control" value="<?= htmlspecialchars($product->name) ?>" required>
+                </div>
 
-    <label>
-        Interest Rate (%)
-        <br>
-        <input type="number" step="0.01" name="interest_rate"
-            value="<?= esc($product->interest_rate) ?>" required>
-    </label>
+                <div class="mb-3">
+                    <label for="interest_rate" class="form-label">Interest Rate (%)</label>
+                    <input type="number" step="0.01" id="interest_rate" name="interest_rate" class="form-control" value="<?= htmlspecialchars($product->interest_rate) ?>" required>
+                </div>
 
-    <br><br>
+                <div class="mb-3">
+                    <label for="duration_months" class="form-label">Duration (Months)</label>
+                    <input type="number" id="duration_months" name="duration_months" class="form-control" value="<?= htmlspecialchars($product->duration_months) ?>" required>
+                </div>
 
-    <label>
-        Duration (Months)
-        <br>
-        <input type="number" name="duration_months"
-            value="<?= esc($product->duration_months) ?>" required>
-    </label>
+                <div class="mb-3">
+                    <label for="interest_type" class="form-label">Interest Type</label>
+                    <select name="interest_type" id="interest_type" class="form-select" required>
+                        <option value="flat" <?= $product->interest_type === 'flat' ? 'selected' : '' ?>>Flat</option>
+                        <option value="reducing" <?= $product->interest_type === 'reducing' ? 'selected' : '' ?>>Reducing</option>
+                    </select>
+                </div>
 
-    <br><br>
+                <button type="submit" class="btn btn-success">Update Loan Product</button>
+                <a href="<?= ROOT ?>/loanproducts" class="btn btn-secondary">Cancel</a>
 
-    <label>
-        Interest Type
-        <br>
-        <select name="interest_type" required>
-            <option value="fixed" <?= $product->interest_type == 'fixed' ? 'selected' : '' ?>>
-                Fixed
-            </option>
-            <option value="reducing" <?= $product->interest_type == 'reducing' ? 'selected' : '' ?>>
-                Reducing
-            </option>
-        </select>
-    </label>
+            </form>
+        <?php else: ?>
+            <p class="text-danger">Loan product not found.</p>
+        <?php endif; ?>
+    </div>
 
-    <br><br>
-
-    <button type="submit">Update Loan Product</button>
-    <a href="<?= ROOT ?>/loanproducts">Cancel</a>
-
-</form>
-
+</div>
 <?php $this->view('includes/footer'); ?>

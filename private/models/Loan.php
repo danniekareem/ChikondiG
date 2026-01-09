@@ -20,17 +20,18 @@ class Loan extends Model
     // Optional: table name override (if needed)
     // protected string $table = 'loans';
 
+    // Get total paid for a loan
     public function getTotalPaid($loan_id)
     {
-        $query = "SELECT SUM(amount) AS total_paid 
-              FROM loan_repayments 
-              WHERE loan_id = :loan_id";
-
-        $result = $this->query($query, [
-            'loan_id' => $loan_id
-        ]);
-
-        return $result[0]->total_paid ?? 0;
+        $repaymentModel = new LoanRepayment();
+        $payments = $repaymentModel->where('loan_id', $loan_id);
+        $total = 0;
+        if ($payments) {
+            foreach ($payments as $p) {
+                $total += $p->amount;
+            }
+        }
+        return $total;
     }
 
     public function getRemainingBalance($loan_id)
